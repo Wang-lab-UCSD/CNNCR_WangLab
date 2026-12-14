@@ -254,9 +254,10 @@ n_uni_motifs_any = (uni_cov_df["n_with_pLI"] > 0).sum()
 all_uni_tfs   = {t.upper() for v in assignments.values() for t in v}
 uni_with_pli  = sum(pli_lookup.get(t, False) for t in all_uni_tfs)
 print(f"\n  → {n_uni_motifs_any}/43 core motifs have ≥1 reader TF with a pLI score")
-print(f"  → {uni_with_pli}/{len(all_uni_tfs)} distinct reader TFs have a pLI score")
+single_tfs = {t for t in all_uni_tfs if "::" not in t}      # heterodimer entries (FOS::JUN) have no gene-level constraint
+print(f"  → {uni_with_pli}/{len(single_tfs)} single reader TFs have a pLI score ({len(all_uni_tfs) - len(single_tfs)} heterodimer entries cannot)")
 n_assign = sum(len(v) for v in assignments.values())
-print(f"     ({n_assign} assignments in all: {n_assign - len(all_uni_tfs)} of them repeat a TF that matches several motifs)")
+print(f"     ({n_assign} assignments over {len(all_uni_tfs)} JASPAR entries: {n_assign - len(all_uni_tfs)} repeat an entry that matches several motifs)")
 
 # control motifs: extract TF name from MEME motif line (strip trailing _N suffix)
 print("\nControl motifs:")

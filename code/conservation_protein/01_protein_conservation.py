@@ -1,7 +1,7 @@
 """
 Analysis A: Protein Conservation of Universal Regulator TFs
 
-1. Load the 287 TFs mapped to the 38 universal motifs (from JASPAR assignments).
+1. Load the reader TFs mapped to the 43 core motifs (from JASPAR assignments).
 2. Match each TF to gnomAD v2.1.1 constraint metrics (pLI, LOEUF, mis_z).
 3. Define background = all TFs in TF_Information.txt NOT in the universal set.
 4. Mann-Whitney U test: universal TFs vs background TFs.
@@ -57,7 +57,7 @@ for tf_list in assignments.values():
 
 # normalise to uppercase for matching
 universal_tfs_upper = {t.upper() for t in universal_tfs_raw}
-print(f"Universal TF set: {len(universal_tfs_raw)} unique TFs")
+print(f"Reader TF set: {len(universal_tfs_upper)} distinct TFs")   # names are matched case-insensitively, so count the normalised set
 
 # ── 2. TF_Information → family + ENSG ─────────────────────────────────────
 tf_info = pd.read_csv(TF_INFO, sep="\t")
@@ -253,10 +253,10 @@ uni_cov_df = pd.DataFrame(uni_coverage)
 n_uni_motifs_any = (uni_cov_df["n_with_pLI"] > 0).sum()
 all_uni_tfs   = {t.upper() for v in assignments.values() for t in v}
 uni_with_pli  = sum(pli_lookup.get(t, False) for t in all_uni_tfs)
-print(f"\n  → {n_uni_motifs_any}/43 universal motifs have ≥1 TF with pLI score")
-print(f"  → {uni_with_pli}/{len(all_uni_tfs)} unique TFs have pLI score")
-print(f"     (note: 324 total assignments include {324 - len(all_uni_tfs)} duplicates "
-      f"where the same TF matches multiple motifs)")
+print(f"\n  → {n_uni_motifs_any}/43 core motifs have ≥1 reader TF with a pLI score")
+print(f"  → {uni_with_pli}/{len(all_uni_tfs)} distinct reader TFs have a pLI score")
+n_assign = sum(len(v) for v in assignments.values())
+print(f"     ({n_assign} assignments in all: {n_assign - len(all_uni_tfs)} of them repeat a TF that matches several motifs)")
 
 # control motifs: extract TF name from MEME motif line (strip trailing _N suffix)
 print("\nControl motifs:")

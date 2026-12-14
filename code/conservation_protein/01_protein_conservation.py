@@ -1,7 +1,7 @@
 """
 Analysis A: Protein Conservation of Universal Regulator TFs
 
-1. Load the reader TFs mapped to the 43 core motifs (from JASPAR assignments).
+1. Load the 287 reader TF entries mapped to the 43 core motifs (from JASPAR assignments).
 2. Match each TF to gnomAD v2.1.1 constraint metrics (pLI, LOEUF, mis_z).
 3. Define background = all TFs in TF_Information.txt NOT in the universal set.
 4. Mann-Whitney U test: universal TFs vs background TFs.
@@ -57,7 +57,7 @@ for tf_list in assignments.values():
 
 # normalise to uppercase for matching
 universal_tfs_upper = {t.upper() for t in universal_tfs_raw}
-print(f"Reader TF set: {len(universal_tfs_upper)} distinct TFs")   # names are matched case-insensitively, so count the normalised set
+print(f"Reader TF set: {len(universal_tfs_raw)} JASPAR entries")   # entries as JASPAR spells them, the count the paper quotes (Nr2F6 and Nr2f6 are two)
 
 # ── 2. TF_Information → family + ENSG ─────────────────────────────────────
 tf_info = pd.read_csv(TF_INFO, sep="\t")
@@ -254,10 +254,10 @@ n_uni_motifs_any = (uni_cov_df["n_with_pLI"] > 0).sum()
 all_uni_tfs   = {t.upper() for v in assignments.values() for t in v}
 uni_with_pli  = sum(pli_lookup.get(t, False) for t in all_uni_tfs)
 print(f"\n  → {n_uni_motifs_any}/43 core motifs have ≥1 reader TF with a pLI score")
-single_tfs = {t for t in all_uni_tfs if "::" not in t}      # heterodimer entries (FOS::JUN) have no gene-level constraint
-print(f"  → {uni_with_pli}/{len(single_tfs)} single reader TFs have a pLI score ({len(all_uni_tfs) - len(single_tfs)} heterodimer entries cannot)")
+single_tfs = {t for t in universal_tfs_raw if "::" not in t}      # heterodimer entries (FOS::JUN) have no gene-level constraint
+print(f"  → {uni_with_pli}/{len(single_tfs)} non-heterodimer reader TFs have a pLI score")
 n_assign = sum(len(v) for v in assignments.values())
-print(f"     ({n_assign} assignments over {len(all_uni_tfs)} JASPAR entries: {n_assign - len(all_uni_tfs)} repeat an entry that matches several motifs)")
+print(f"     ({n_assign} assignments over {len(universal_tfs_raw)} JASPAR entries, {len(universal_tfs_raw) - len(single_tfs)} of them heterodimers)")
 
 # control motifs: extract TF name from MEME motif line (strip trailing _N suffix)
 print("\nControl motifs:")
